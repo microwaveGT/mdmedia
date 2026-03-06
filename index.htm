@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD Media | Aero Suite Pro v14</title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.25);
+            --border: rgba(255, 255, 255, 0.4);
+            --vista-blue: linear-gradient(to bottom, #72c6ef 0%, #004e92 50%, #00264d 100%);
+            --vista-green: linear-gradient(to bottom, #a1d05a 0%, #679c2a 50%, #3e6019 100%);
+            --vista-red: linear-gradient(to bottom, #f85032 0%, #f16f5c 50%, #b0230b 100%);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: radial-gradient(circle at 15% 15%, #4ea8de, transparent 50%),
+                        radial-gradient(circle at 85% 85%, #56ab2f, transparent 50%),
+                        linear-gradient(160deg, #001f3f 0%, #000 100%);
+            background-attachment: fixed; height: 100vh;
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+
+        #suite-window {
+            width: 90%; max-width: 1000px; height: 85vh;
+            background: var(--glass);
+            backdrop-filter: blur(30px) saturate(200%);
+            border: 1px solid var(--border); border-radius: 12px;
+            display: flex; flex-direction: column;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8), inset 0 0 20px rgba(255,255,255,0.2);
+            position: relative;
+        }
+
+        .btn {
+            padding: 8px 22px; border-radius: 25px; color: white; cursor: pointer;
+            font-weight: 600; font-size: 13px; text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.6);
+            box-shadow: 0 3px 8px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,255,255,1);
+            transition: 0.2s; display: inline-block; text-align: center;
+        }
+        .btn:hover { filter: brightness(1.2); transform: translateY(-1px); }
+        .btn-send { background: var(--vista-green); }
+        .btn-call { background: var(--vista-blue); }
+        .btn-end { background: var(--vista-red); }
+
+        nav {
+            padding: 12px; background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
+            border-bottom: 1px solid rgba(0,0,0,0.3); display: flex; gap: 8px; border-radius: 12px 12px 0 0;
+        }
+
+        .nav-item {
+            padding: 6px 18px; border-radius: 5px; color: white; font-size: 13px; font-weight: 600;
+            cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        }
+        .nav-active { background: rgba(255,255,255,0.35); border: 1px solid var(--border); }
+
+        .content-section { flex: 1; display: none; flex-direction: column; overflow-y: auto; padding: 25px; color: white; }
+        .section-active { display: flex; }
+
+        /* --- CALL UI STYLING --- */
+        .voice-ring {
+            width: 120px; height: 120px; border-radius: 50%; border: 4px solid #72c6ef;
+            display: flex; align-items: center; justify-content: center; font-size: 40px;
+            margin: 30px auto; background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(114, 198, 239, 0.5); animation: pulseAero 2s infinite;
+        }
+        @keyframes pulseAero { 0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(114, 198, 239, 0.7); } 70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(114, 198, 239, 0); } 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(114, 198, 239, 0); } }
+
+        #post-wizard-box {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 350px; background: rgba(255, 255, 255, 0.95); border-radius: 12px;
+            padding: 20px; color: #333; display: none; flex-direction: column; gap: 10px;
+            box-shadow: 0 0 100px rgba(0,0,0,0.8); z-index: 1100; border: 1px solid #fff;
+        }
+
+        #dev-terminal {
+            position: absolute; bottom: 85px; right: 25px; width: 520px; height: 380px;
+            background: rgba(1, 20, 50, 0.98); border: 1px solid #999; border-radius: 8px;
+            color: #49e83e; font-family: 'Consolas', monospace; font-size: 13px;
+            display: none; flex-direction: column; z-index: 1000;
+            box-shadow: 0 35px 70px rgba(0,0,0,1);
+        }
+        #term-header { background: #ddd; color: #222; padding: 8px 12px; font-weight: bold; display: flex; justify-content: space-between; border-radius: 7px 7px 0 0; }
+        #term-body { flex: 1; overflow-y: auto; padding: 15px; white-space: pre-wrap; line-height: 1.4; }
+        .term-input-row { display: flex; padding: 10px; background: rgba(0,0,0,0.5); }
+        #term-cmd { background: transparent; border: none; color: #49e83e; outline: none; flex: 1; font-family: inherit; font-size: inherit; }
+
+        .post-card { background: rgba(255,255,255,0.12); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 25px; overflow: hidden; }
+        .post-actions { padding: 10px 15px; background: rgba(0,0,0,0.2); display: flex; gap: 20px; }
+        .like-btn { cursor: pointer; font-weight: bold; transition: 0.2s; color: #fff; }
+        .like-btn.active { color: #ff4b2b; text-shadow: 0 0 10px #ff4b2b; }
+        
+        input, textarea { background: #fff; border: 1px solid #ccc; padding: 10px; border-radius: 8px; outline: none; }
+    </style>
+</head>
+<body>
+
+<div id="suite-window">
+    <nav>
+        <div class="nav-item nav-active" onclick="switchSection('chat', this)">Chat</div>
+        <div class="nav-item" onclick="switchSection('face-time', this)">Face Time</div>
+        <div class="nav-item" onclick="switchSection('voice-call', this)">Voice Call</div>
+        <div class="nav-item" onclick="switchSection('post', this)">Community</div>
+    </nav>
+
+    <div id="chat" class="content-section section-active">
+        <div id="chat-area" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:12px;"></div>
+        <div style="display:flex; gap:10px; margin-top:15px;">
+            <input type="text" id="msg-input" placeholder="Type message..." style="flex:1; border-radius:20px;">
+            <button onclick="sendChat()" class="btn btn-send">Send</button>
+        </div>
+    </div>
+
+    <div id="face-time" class="content-section">
+        <div style="background:rgba(0,0,0,0.4); border-radius:15px; padding:10px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+            <video id="video-feed" autoplay playsinline style="width:100%; max-width:500px; border-radius:10px; background:#000; border: 1px solid var(--border);"></video>
+            <div style="display:flex; gap:15px; margin-top:20px;">
+                <button class="btn btn-call" onclick="startCamera()">Start Camera</button>
+                <button class="btn btn-end" onclick="stopCamera()">Disconnect</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="voice-call" class="content-section" style="text-align:center;">
+        <div class="voice-ring">📞</div>
+        <h2 id="v-status" style="margin-bottom:20px;">Line Secure</h2>
+        <div style="display:flex; justify-content:center; gap:15px;">
+            <button class="btn btn-call" onclick="document.getElementById('v-status').innerText='Connecting Gateway...'">Establish Line</button>
+            <button class="btn btn-end" onclick="document.getElementById('v-status').innerText='Call Terminated'">Hang Up</button>
+        </div>
+    </div>
+
+    <div id="post" class="content-section">
+        <button class="btn btn-send" onclick="document.getElementById('post-in').click()">+ New Community Post</button>
+        <input type="file" id="post-in" style="display:none" accept="image/*">
+        <div id="feed-container" style="margin-top:20px;"></div>
+    </div>
+
+    <div id="post-wizard-box">
+        <h3 style="margin:0 0 10px 0;">New Aero Post</h3>
+        <input type="text" id="wiz-user" placeholder="Your Name">
+        <textarea id="wiz-cap" placeholder="Write a caption..." rows="3"></textarea>
+        <div style="display:flex; gap:10px;">
+            <button class="btn btn-send" style="flex:1" onclick="finalizePost()">Post</button>
+            <button class="btn btn-end" style="flex:1" onclick="document.getElementById('post-wizard-box').style.display='none'">Cancel</button>
+        </div>
+    </div>
+
+    <div id="dev-terminal">
+        <div id="term-header"><span>MD-AERO Shell Prompt</span><span onclick="this.parentElement.parentElement.style.display='none'" style="cursor:pointer">X</span></div>
+        <div id="term-body">Aero Kernel v14.0<br>Ready.</div>
+        <div class="term-input-row">
+            <span style="color:#fff; margin-right:8px;">Admin></span>
+            <input type="text" id="term-cmd" spellcheck="false" autocomplete="off">
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentImgData = "";
+
+    function switchSection(id, el) {
+        document.querySelectorAll('.content-section').forEach(s => s.classList.remove('section-active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('nav-active'));
+        document.getElementById(id).classList.add('section-active');
+        el.classList.add('nav-active');
+    }
+
+    // --- CAMERA ENGINE ---
+    async function startCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            document.getElementById('video-feed').srcObject = stream;
+        } catch (e) { alert("Camera Error: " + e); }
+    }
+    function stopCamera() {
+        const video = document.getElementById('video-feed');
+        if (video.srcObject) {
+            video.srcObject.getTracks().forEach(track => track.stop());
+            video.srcObject = null;
+        }
+    }
+
+    // --- TERMINAL LOGIC ---
+    document.getElementById('term-cmd').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            const raw = this.value;
+            const parts = raw.split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+            const termBody = document.getElementById('term-body');
+
+            termBody.innerHTML += `<div><span style="color:#fff">Admin> ${raw}</span></div>`;
+            this.value = '';
+
+            if (cmd === 'info-all') {
+                const ping = Math.floor(Math.random() * 50) + 10;
+                termBody.innerHTML += `<div style="color:#72c6ef;">Name: Admin_MD<br>Hardware: ${navigator.platform}<br>Network: ${navigator.connection?.effectiveType || 'WiFi'}<br>Ping: ${ping}ms</div>`;
+            } else if (cmd === 'screen-text') {
+                broadcastToChat(args);
+            } else if (cmd === 'cls') {
+                termBody.innerHTML = '';
+            }
+            termBody.scrollTop = termBody.scrollHeight;
+        }
+    });
+
+    function broadcastToChat(msg) {
+        const announcement = document.createElement('div');
+        announcement.style.cssText = "background:rgba(255,215,0,0.2); color:#ffd700; padding:10px; border-radius:10px; text-align:center; font-weight:bold; margin:10px 0;";
+        announcement.textContent = "GLOBAL BROADCAST: " + msg;
+        document.getElementById('chat-area').appendChild(announcement);
+    }
+
+    // --- CHAT LOGIC ---
+    document.getElementById('msg-input').addEventListener('keydown', (e) => { if(e.key === 'Enter') sendChat(); });
+    function sendChat() {
+        const input = document.getElementById('msg-input');
+        if (input.value === "#549-channel-geezed%s") {
+            document.getElementById('dev-terminal').style.display = 'flex';
+            document.getElementById('term-cmd').focus();
+            input.value = ''; return;
+        }
+        if (!input.value) return;
+        const msg = document.createElement('div');
+        msg.style.cssText = "background:white; color:black; padding:10px 15px; border-radius:15px; align-self:flex-start; margin-bottom:5px;";
+        msg.innerHTML = `<b>You:</b> ${input.value}`;
+        document.getElementById('chat-area').appendChild(msg);
+        input.value = '';
+        document.getElementById('chat-area').scrollTop = document.getElementById('chat-area').scrollHeight;
+    }
+
+    // --- POST LOGIC ---
+    document.getElementById('post-in').onchange = (e) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            currentImgData = ev.target.result;
+            document.getElementById('post-wizard-box').style.display = 'flex';
+        };
+        reader.readAsDataURL(e.target.files[0]);
+    };
+
+    function finalizePost() {
+        const user = document.getElementById('wiz-user').value || "Guest";
+        const cap = document.getElementById('wiz-cap').value || "";
+        const card = document.createElement('div');
+        card.className = 'post-card';
+        card.innerHTML = `
+            <div style="padding:15px;"><b>${user}</b><p style="margin:5px 0;">${cap}</p></div>
+            <img src="${currentImgData}" style="width:100%">
+            <div class="post-actions">
+                <span class="like-btn" onclick="toggleLike(this)">❤ Like</span>
+                <span style="cursor:pointer" onclick="this.closest('.post-card').querySelector('.comment-box').style.display='block'">💬 Comment</span>
+            </div>
+            <div class="comment-box" style="padding:15px; background:rgba(0,0,0,0.3); display:none;">
+                <div class="comment-list"></div>
+                <div style="display:flex; gap:5px; margin-top:10px;">
+                    <input type="text" placeholder="Name" class="cu" style="width:80px; font-size:12px;">
+                    <input type="text" placeholder="Text" class="ct" style="flex:1; font-size:12px;">
+                    <button class="btn btn-send" style="padding:5px 10px;" onclick="addC(this)">Post</button>
+                </div>
+            </div>`;
+        document.getElementById('feed-container').prepend(card);
+        document.getElementById('post-wizard-box').style.display = 'none';
+        document.getElementById('wiz-user').value = ''; document.getElementById('wiz-cap').value = '';
+    }
+
+    function toggleLike(btn) {
+        btn.classList.toggle('active');
+        btn.innerText = btn.classList.contains('active') ? "❤️ Liked" : "❤ Like";
+    }
+
+    function addC(btn) {
+        const u = btn.parentElement.querySelector('.cu').value;
+        const t = btn.parentElement.querySelector('.ct').value;
+        if(!u || !t) return;
+        const d = document.createElement('div');
+        d.innerHTML = `<b style="color:#a1d05a">${u}:</b> ${t}`;
+        d.style.fontSize = "13px";
+        btn.parentElement.previousElementSibling.appendChild(d);
+        btn.parentElement.querySelector('.ct').value = '';
+    }
+</script>
+</body>
+</html>
